@@ -445,34 +445,3 @@ document.addEventListener('keydown',e=>{
   const dest={j:'story',h:'history',m:'market',s:'chart',f:'fleet',l:'ledger',c:'orders','?':'help',Escape:'settings'}[e.key];
   if(dest)show(dest);
 });
-function ambient(){
-  const c=$('#life'),ctx=c.getContext('2d');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  function fit(){c.width=c.clientWidth;c.height=c.clientHeight}
-  fit();window.addEventListener('resize',fit);
-  let last=0;
-  function draw(ms){
-    requestAnimationFrame(draw);
-    if(ms-last<50||page||!startScreen.hidden)return;
-    last=ms;
-    const t=ms/1000,w=c.width,h=c.height;
-    ctx.clearRect(0,0,w,h);
-    const sea=vessel().voyage;
-    for(let i=0;i<135;i++){
-      const u=(i*.618034)%1,v=(i*.117714)%1;
-      const x=u*w,y=(sea?.85+v*.15:.63+v*.37)*h;
-      if(!sea&&((vessel().p===0&&(u>.53||y<.88*h))||(vessel().p!==0&&(u>.38||y<.93*h))))continue;
-      const flash=Math.pow(Math.max(0,Math.sin(t*2.7+i*72)),8);
-      ctx.fillStyle='rgba(236,255,255,'+.60*flash+')';
-      ctx.fillRect(Math.floor(x+4*Math.sin(t+i)),Math.floor(y),3+i%7,1.5);
-      if(flash>.83&&i%3===0)ctx.fillRect(Math.floor(x+4*Math.sin(t+i))+2,Math.floor(y)-2,1.5,6);
-    }
-    const bx=((t*.027+.52)%1)*1.3-.16;
-    ctx.strokeStyle='#fff9ead0';ctx.lineWidth=1.5;
-    for(let i=0;i<4;i++){
-      const x=bx*w-i*29,y=(.104+.019*Math.sin(.53*t+i*.3))*h+[0,13,-8,3][i],dy=4*Math.sin(t*4+i)-2;
-      ctx.beginPath();ctx.moveTo(x-9,y+dy);ctx.quadraticCurveTo(x-4,y-4,x,y);ctx.quadraticCurveTo(x+4,y-4,x+9,y+dy);ctx.stroke();
-    }
-  }
-  requestAnimationFrame(draw);
-}
