@@ -65,6 +65,7 @@ node test/economy.cjs
 node test/site.cjs
 node test/language.cjs
 node test/saves.cjs
+node test/motion.cjs
 ```
 
 The tests check cargo accounting, contracts, ship routing, save migration, cookie sizes, refresh recovery, storage failures, promotions, 16 story paths, nine sea encounters, twelve market changes, Polish translation coverage, and static assets at a GitHub Pages project path.
@@ -82,6 +83,7 @@ node test/economy.cjs &&
 node test/site.cjs &&
 node test/language.cjs &&
 node test/saves.cjs &&
+node test/motion.cjs &&
 release=$(git commit-tree origin/main:docs -p origin/gh-pages -m "Publish Amber Tide from $(git rev-parse --short origin/main)") &&
 git push origin "$release:refs/heads/gh-pages"
 ```
@@ -96,5 +98,6 @@ Check the [Pages deployment runs](https://github.com/Claude-Enhancement/amber-ti
 - `docs/archive.js` holds the historical notes, artwork captions and references.
 - `docs/chronicle.js` renders the journal, gallery and history screens.
 - `docs/game.js`, `docs/art.js` and `docs/game.css` handle controls, the harbor, the sea chart and layout.
+- `docs/motion.js` draws gulls, water reflections, bow spray and window light. The game follows the device’s reduced-motion preference.
 - `docs/locale.js` and `docs/polish.js` translate the interface and saved game text without changing simulation data.
 - `docs/art/` and `docs/fonts/` contain the visual assets, soundtrack and typefaces.
