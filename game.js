@@ -4,13 +4,12 @@ const music=new Audio('art/harbor.mp3');
 music.loop=true;
 music.volume=.38;
 const panel=$('#window');
-const key='amberTide-v2';
-let page='',selected=6,qty=1,destination=1,speed=0,mode='buy',routeMode=false,clock,notifier,stored=true;
+let page='',selected=6,qty=1,destination=1,speed=0,mode='buy',routeMode=false,clock,notifier;
 const num=n=>numeral(Math.round(n));
 const money=(n,size=21)=>'<span class="money">'+sprite(0,size)+num(n)+'</span>';
 const textbtn=(a,label,cls='',off=false,tip='')=>'<button type="button" data-do="'+a+'" class="'+cls+'" '+(off?'disabled ':'')+(tip?'title="'+tip+'" aria-label="'+tip+'"':'')+'>'+label+'</button>';
 const stat=(a,label,tip)=>textbtn(a,label,'stat',false,tip);
-const titleNames={story:storyTitle,journal:'Case journal',news:'Market news',history:'Port history',sources:'Historical records',gallery:'Art gallery',enlarge:'Art gallery',hall:'Town Hall',guild:'Guild Hall',market:'Market',tavern:'Tavern',yard:'Shipyard',chart:'Sea Chart',fleet:'Fleet',orders:'Contracts',ledger:'Ledger',help:'Merchant’s Guide',settings:'Game Menu',restart:'New Game',risk:'Captain’s Decision',win:'Council Master',route:'Trade Route',load:'Load Game'};
+const titleNames={story:storyTitle,journal:'Case journal',news:'Market news',history:'Port history',sources:'Historical records',gallery:'Art gallery',enlarge:'Art gallery',hall:'Town Hall',guild:'Guild Hall',market:'Market',tavern:'Tavern',yard:'Shipyard',chart:'Sea Chart',fleet:'Fleet',orders:'Contracts',ledger:'Ledger',help:'Merchant’s Guide',settings:'Game Menu',risk:'Captain’s Decision',win:'Council Master',route:'Trade Route',load:'Load Game'};
 const allPlaces=['yard','hall','market','guild','tavern'];
 const counts=()=>game.orders.length||(vessel().voyage?0:board(vessel().p).length);
 const flag=()=>counts()?'<b class="badge">'+counts()+'</b>':'';
@@ -24,18 +23,11 @@ function toast(t){
   clearTimeout(notifier);
   notifier=setTimeout(()=>n.classList.remove('visible'),3800);
 }
-function getSave(id=key){
-  try{const x=JSON.parse(localStorage.getItem(id));return migrate(x)}catch(e){return null}
-}
-function save(id=key){
-  try{localStorage.setItem(id,JSON.stringify(game));stored=true;return true}
-  catch(e){stored=false;return false}
-}
 function render(){
   const s=vessel(),v=s.voyage,p=s.p;
   const timeButtons=['pause','play','fast'].map((ic,i)=>textbtn('speed:'+i,icon(ic,19),speed===i?'on':'',false,['Pause','Play','Fast forward'][i])).join('');
   $('#hud').innerHTML=`
-    <div class="brand"><img src="art/crest.svg" alt=""><h1>Amber Tide</h1></div>
+    <div class="brand"><img src="art/crest.svg" alt=""><div class="brandText"><h1>Amber Tide</h1><span translate="no">${game.captain||''}</span></div></div>
     <div class="stats">
       ${stat('ledger',sprite(0,34)+'<strong>'+num(game.coins)+'</strong>','Lübeck shillings · Open ledger')}
       ${stat('market',sprite(2,32)+'<span>'+cargo(s)+'<em> / </em>'+limit(s)+'</span>','Cargo · Inspect hold')}
@@ -63,7 +55,7 @@ function render(){
   const commands=[['history',4,'History'],['chart',5,'Sea Chart'],['fleet',6,'Fleet'],['orders',7,'Contracts'],['ledger',8,'Ledger']];
   $('#dock').innerHTML=`
     ${textbtn('fleet',sprite(3,77)+
-      '<span class="vesselInfo"><span><strong>'+s.name+'</strong><em>'+designs[s.type].type+'</em></span><span class="hull">Hull '+progress(s.hull)+s.hull+'%</span></span>','frame vessel '+(s.hull<35?'damaged':''),false,'Manage '+s.name)}
+      '<span class="vesselInfo"><span><strong translate="no">'+s.name+'</strong><em>'+designs[s.type].type+'</em></span><span class="hull">Hull '+progress(s.hull)+s.hull+'%</span></span>','frame vessel '+(s.hull<35?'damaged':''),false,'Manage '+s.name)}
     <div class="nav frame">${commands.map(([id,i,name])=>textbtn(id,sprite(i,42)+'<span>'+name+'</span>'+(id==='orders'?flag():''),(!page&&id==='close')||page===id?'active':'')).join('')}</div>
     ${textbtn(v?'skip':'chart',icon(v?'fast':'sail',31)+'<span>'+(v?'Arrive now':'Set Sail')+'</span>','sailButton')}`;
   for(const id of ['hud','location','places','dispatch','dock'])localize(document.getElementById(id));
@@ -83,6 +75,7 @@ function dismiss(){
   page='';routeMode=false;
   if(panel.querySelector('#notices'))document.body.append($('#notices'));
   if(panel.open)panel.close();
+  if(!$('#start').hidden)return;
   render();
 }
 function show(k,keep=false){
@@ -106,7 +99,7 @@ function show(k,keep=false){
   page=k;render();
   const priorScroll=panel.querySelector('.content')?.scrollTop||0;
   panel.className=k;
-  const contents={story:storyView,journal:journalView,history:historyView,news:newsView,sources:sourcesView,gallery:galleryView,enlarge:largeView,market:marketView,hall:hallView,chart:chartView,route:chartView,yard:yardView,tavern:tavernView,fleet:fleetView,guild:ordersView,orders:ordersView,ledger:ledgerView,help:helpView,settings:settingsView,restart:resetView,load:loadView,win:winView,risk:riskView};
+  const contents={story:storyView,journal:journalView,history:historyView,news:newsView,sources:sourcesView,gallery:galleryView,enlarge:largeView,market:marketView,hall:hallView,chart:chartView,route:chartView,yard:yardView,tavern:tavernView,fleet:fleetView,guild:ordersView,orders:ordersView,ledger:ledgerView,help:helpView,settings:settingsView,load:loadView,win:winView,risk:riskView};
   const small=['yard','tavern','market','hall','guild'].includes(k)?portName(s.p)+'  ·  ':'';
   if(panel.querySelector('#notices')){
     $('#notices').classList.remove('visible');
@@ -275,14 +268,14 @@ function riskView(s){
 }
 function settingsView(){
   const slot=getSave(key+'-manual');
-  return `<h3>Amber Tide</h3><p>${stored?'Your game saves automatically in this browser. You can also keep one manual save.':'Browser storage is unavailable. Progress lasts until you close this tab.'}</p>
+  const message=!stored?'Browser storage is unavailable. Progress lasts until you close this tab.':saveMedium.get(key)==='local'?'Saved in browser storage instead of cookies.':'This browser keeps one autosave and one manual save in cookies. Clearing site data removes them.';
+  return `<h3><span>Captain</span> <bdi translate="no">${game.captain||'Jakob Adler'}</bdi></h3><p>${message}</p>
     <div class="languageRow"><span>Language</span><div class="tabs">${textbtn('lang:en','English',language==='en'?'chosen':'')}${textbtn('lang:pl','Polski',language==='pl'?'chosen':'')}</div></div>
     <div class="stack">${textbtn('close','Resume game','gold')}${textbtn('help','How to play')}${textbtn('music',music.paused?'Music · Off':'Music · On')}${textbtn('save',slot?'Overwrite manual save':'Save game','',!stored)}
     ${textbtn('load',slot?'Load game · '+dateStr(slot.day)+' · '+num(slot.coins)+' shillings':'No manual save','',!slot)}
-    ${textbtn('restart','New game')}</div>`;
+    ${textbtn('title','Captain & ship')}${textbtn('restart','New game')}</div>`;
 }
-const resetView=()=>'<p>Begin again in Lübeck? This replaces your current progress and keeps your manual save.</p><div class="footer">'+textbtn('settings','Cancel')+textbtn('reset','Start new game','gold')+'</div>';
-const loadView=()=>'<p>Replace your current progress with the manual save?</p><div class="footer">'+textbtn('settings','Cancel')+textbtn('restore','Load game','gold')+'</div>';
+const loadView=()=>'<p>Replace your current progress with the manual save?</p><div class="footer">'+textbtn(typeof startScreen!=='undefined'&&!startScreen.hidden?'close':'settings','Cancel')+textbtn('restore','Load game','gold')+'</div>';
 const winView=()=>`<div class="victory">${sprite(1,98)}<h3>The council is yours</h3><p>You rose from a single cog to Council Master in ${game.day} days. Your fleet sold ${game.sales} loads and fulfilled ${game.done} contracts. Your trading house is worth ${num(netWorth())} shillings.</p>${textbtn('close','Continue trading','gold')}</div>`;
 function advance(n){
   let lines=[];
@@ -303,9 +296,12 @@ function action(raw){
   const atSea=!!s.voyage;
   if(['fix','deck','rig','purchase','deal','accept','wait','work','office','route','yard','tavern','sail','assign'].includes(a)&&atSea)return;
   switch(a){
+    case 'title':openStart('continue',true);return;
+    case 'restart':openStart('replace',true);return;
     case 'language':case 'lang':{
       const next=a==='lang'?b:(language==='en'?'pl':'en');
       setLocale(next);
+      if(!startScreen.hidden)titleLabels();
       $('#notices').classList.remove('visible');
       if(page)show(page,true);else render();
       const scope=page?panel:$('#hud');
@@ -400,6 +396,7 @@ function action(raw){
       const d=designs[i];
       if(game.ships.length>=4||d.cost>game.coins)return;
       const t=newVessel(game.ships.length,s.p,i);
+      if(game.ships.some(ship=>ship.name.toLowerCase()===t.name.toLowerCase()))t.name+=' II';
       game.ships.push(t);credit(-d.cost,'Purchased '+t.name+' · '+d.type);
       save();show('fleet');toast(t.name+' joined your fleet.');return;
     }
@@ -413,11 +410,13 @@ function action(raw){
       return;
     }
     case 'save':{
-      const ok=save(key+'-manual');show('settings');toast(ok?'Game saved in this browser.':'Unable to save in this browser.');return;
+      save(key+'-manual').then(ok=>{
+        if(page==='settings')show('settings',true);
+        toast(!ok?'Unable to save in this browser.':saveMedium.get(key+'-manual')==='cookie'?'Manual save stored in a cookie.':'Saved in browser storage instead of cookies.');
+      });return;
     }
-    case 'reset':game=initial();time(0);back('A new trading charter begins.');return;
     case 'restore':{
-      const saved=getSave(key+'-manual');if(saved){game=saved;time(0);back('Saved game loaded.')}return;
+      const saved=getSave(key+'-manual');if(saved){game=saved;game.captain||='Jakob Adler';dismiss();enterHarbor();save();toast('Saved game loaded.')}return;
     }
     default:if(Object.hasOwn(titleNames,a))show(a);
   }
@@ -441,7 +440,7 @@ panel.addEventListener('input',e=>{
 });
 panel.addEventListener('change',e=>{if(e.target.id==='quantity')e.target.value=qty});
 document.addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||page||e.repeat)return;
+  if(!startScreen.hidden||e.altKey||e.ctrlKey||e.metaKey||page||e.repeat)return;
   if(e.code==='Space'){e.preventDefault();time(speed?0:1);return}
   const dest={j:'story',h:'history',m:'market',s:'chart',f:'fleet',l:'ledger',c:'orders','?':'help',Escape:'settings'}[e.key];
   if(dest)show(dest);
@@ -454,7 +453,7 @@ function ambient(){
   let last=0;
   function draw(ms){
     requestAnimationFrame(draw);
-    if(ms-last<50||page)return;
+    if(ms-last<50||page||!startScreen.hidden)return;
     last=ms;
     const t=ms/1000,w=c.width,h=c.height;
     ctx.clearRect(0,0,w,h);
@@ -477,6 +476,3 @@ function ambient(){
   }
   requestAnimationFrame(draw);
 }
-setLocale(language);
-game=getSave()||initial();
-save();render();ambient();

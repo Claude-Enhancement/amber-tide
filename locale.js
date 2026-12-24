@@ -1,12 +1,7 @@
 'use strict';
 // Keep the simulation and its save format language-neutral. Re-render only the
 // visible controls when the player switches language, even in a pending choice.
-const languageKey='amberTide-language';
-let language='en';
-try {
-  const preferred=localStorage.getItem(languageKey);
-  language=preferred==='pl'||(!preferred&&navigator.language?.startsWith('pl'))?'pl':'en';
-} catch {}
+let language=preferredLanguage();
 const plMonths=['sty','lut','mar','kwi','maja','cze','lip','sie','wrz','paź','lis','gru'];
 const enMonths='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const plPorts=['Lubeki','Rostocku','Kopenhagi','Gdańska','Visby','Sztokholmu','Rygi','Rewla'];
@@ -84,7 +79,8 @@ const rulesPL=[
   [/^(.+) ended its route\.$/,s=>s+' kończy szlak handlowy.'],
   [/^Purchased (.+)$/,s=>'Zakupiono statek '+s],
   [/^(\w+) ([+−]\d+%)(?: until (.+)\.)?$/,(g,n,d)=>plShip(g)+' '+n+(d?' do '+plDate(d)+'.':'')],
-  [/^(Kestrel|Sea Rose|Windward|North Star) to (.+)$/,(s,p)=>s+' do '+portOf(p)],
+  [/^Captain (.+) takes command of (.+) in Lübeck\.$/,(c,s)=>'Kapitan '+c+' obejmuje dowództwo nad statkiem '+s+' w Lubece.'],
+  [/^(.+) to (Lübeck|Rostock|Copenhagen|Danzig|Visby|Stockholm|Riga|Reval)$/,(s,p)=>s+' do '+portOf(p)],
   [/^([\d,]+) shillings(.*)$/,(n,s)=>plNumber(n)+' szyl.'+plNumber(s)],
   [/^(\d+) (grain|herring|timber|iron|cloth|beer|salt|wax|furs)$/,(n,g)=>plCargo(n,g)]
 ];
@@ -103,6 +99,7 @@ function localize(root){
   if(language!=='pl')return;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   for(let n=walker.nextNode();n;n=walker.nextNode()){
+    if(n.parentElement?.closest('[translate="no"]'))continue;
     const src=n.nodeValue;
     if(src.trim())n.nodeValue=src.replace(/\S(?:[\s\S]*\S)?/,v=>plText(v));
   }
@@ -123,7 +120,7 @@ function setLocale(lang){
   const meta=document.querySelector('meta[name="description"]');
   meta.dataset.en ||= meta.content;
   meta.content=language==='pl'?polish[meta.dataset.en]:meta.dataset.en;
-  try{localStorage.setItem(languageKey,language)}catch{}
+  storeLanguage(language);
 }
 function languageButton(){
   return textbtn('language',language==='pl'?'EN':'PL','switchLang',false,language==='pl'?'Switch to English':'Przełącz na polski');
