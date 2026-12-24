@@ -1,0 +1,12 @@
+<svg viewBox="0 0 74 84" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="gold" x2=".28" y2="1"><stop stop-color="#ffe599"/><stop offset=".45" stop-color="#f8c460"/><stop offset=".6" stop-color="#b46b22"/><stop offset="1" stop-color="#ffdf87"/></linearGradient>
+<linearGradient id="r" x2="1" y2=".6"><stop stop-color="#64111a"/><stop offset=".45" stop-color="#ca362c"/><stop offset="1" stop-color="#76111c"/></linearGradient>
+</defs>
+<path d="M37 3Q52 10 69 8L67 41Q65 66 37 81Q9 66 7 41L5 8Q22 10 37 3Z" fill="#331b13" stroke="#36201a" stroke-width="4"/>
+<path d="M37 3Q52 10 69 8L67 41Q65 66 37 81Q9 66 7 41L5 8Q22 10 37 3Z" fill="url(#r)" stroke="url(#gold)" stroke-width="3"/>
+<path d="M37 8Q51 14 64 13L62 40Q61 63 37 75Q13 63 12 40L10 13Q23 14 37 8Z" stroke="#ffce6d" fill="none" stroke-width="1.15"/>
+<path d="M37 9V74Q61 62 62 40L64 13Q51 14 37 9" opacity=".14"/>
+<g fill="url(#gold)" stroke="#612518" stroke-width=".8" stroke-linejoin="round">
+<path fill-rule="evenodd" d="M34 28A7 7 0 1 1 40 28L40 32H49L51 36L40 36L40 56Q48 55 52 47L47 47L58 39L58 53L55 50Q51 59 41 62L37 67L33 62Q23 59 19 50L16 53V39L27 47L22 47Q26 55 34 56L34 36H23L25 32H34ZM37 18A3.5 3.5 0 1 0 37 25A3.5 3.5 0 1 0 37 18Z"/>
+</g></svg>
