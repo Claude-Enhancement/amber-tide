@@ -1,5 +1,7 @@
 # Amber Tide
 
+**[Play Amber Tide · Zagraj w Amber Tide](https://claude-enhancement.github.io/amber-tide/)**
+
 ![A merchant cog moored at Lübeck’s waterfront](docs/art/home.webp)
 
 It’s May 1372. You have a cog, 2,500 Lübeck shillings and a sealed letter. Trade among eight Baltic ports, hire captains, and decide whether to risk your reputation on a widow’s claim against a powerful merchant.
@@ -58,9 +60,23 @@ node test/language.cjs
 
 The tests check cargo accounting, contracts, ship routing, legacy saves, promotions, 16 story paths, nine sea encounters, twelve market changes, Polish translation coverage, and static assets at a GitHub Pages project path.
 
-## Publish on GitHub Pages
+## Publishing updates
 
-In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/docs**, then save. GitHub publishes the game from that folder when you push updates. [GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+[GitHub Pages](https://claude-enhancement.github.io/amber-tide/) serves the root of the `gh-pages` branch. The game source lives in `docs/` on `main`. Publishing is a separate step, so work in progress on `main` stays out of the live game.
+
+To release a tested version from a clone of this repository, commit the changes on `main` and push them first. In a POSIX shell, run the following from the repository root with a clean working tree.
+
+```sh
+git fetch origin main gh-pages &&
+git diff --exit-code origin/main -- docs &&
+node test/economy.cjs &&
+node test/site.cjs &&
+node test/language.cjs &&
+release=$(git commit-tree origin/main:docs -p origin/gh-pages -m "Publish Amber Tide from $(git rev-parse --short origin/main)") &&
+git push origin "$release:refs/heads/gh-pages"
+```
+
+Check the [Pages deployment runs](https://github.com/Claude-Enhancement/amber-tide/actions) for the result. If you publish a fork at a different path, change the base URL in `docs/404.html` to match it.
 
 ## Project layout
 
