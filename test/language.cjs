@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
 const read=f=>fs.readFileSync(__dirname+'/../docs/'+f+'.js','utf8');
-const source=['engine','archive','story','polish','locale','art','chronicle'].map(read).join('\n');
+const source=['engine','archive','story','polish','saves','locale','art','chronicle'].map(read).join('\n');
 const screens=read('game').split("document.addEventListener('click'")[0];
 const run=new Function('assert','Audio','document', source+'\n'+screens+`
 const gaps=new Set, src=new Set();
@@ -9,7 +9,7 @@ function check(msg) {
   const clean=msg.replace(/&nbsp;/g,' ').replace(/\\s+/g,' ').trim();
   if(!clean||src.has(clean))return;
   src.add(clean);
-  if(Object.hasOwn(polish,clean)||shipNames.includes(clean)||['EN','PL','English','Polski','Przełącz na polski','Switch to English'].includes(clean))return;
+  if(Object.hasOwn(polish,clean)||shipNames.includes(clean)||['Jakob Adler','EN','PL','English','Polski','Przełącz na polski','Switch to English'].includes(clean))return;
   if(clean.includes(' · ')){clean.split(' · ').forEach(check);return}
   const out=plText(clean);
   if((clean===out&&/[a-zA-Z]/.test(clean))||out.includes('undefined'))gaps.add(clean);
@@ -21,7 +21,7 @@ function visit(html){
 Object.values(titleNames).forEach(check);
 for(const p of ports.keys()){
   const s=vessel();portIndex=p;s.p=p;
-  for(const fn of [historyView,settingsView,marketView,tavernView,yardView,fleetView,hallView,ledgerView,resetView,loadView,winView,sourcesView,newsView,helpView])visit(fn(s));
+  for(const fn of [historyView,settingsView,marketView,tavernView,yardView,fleetView,hallView,ledgerView,loadView,winView,sourcesView,newsView,helpView])visit(fn(s));
   page='guild';visit(ordersView(s));page='orders';visit(ordersView(s));
   for(artIndex=0;artIndex<paintings.length;artIndex++){visit(galleryView());visit(largeView())}
   for(destination=0;destination<8;destination++){visit(chartView(s));routeMode=true;visit(chartView(s));routeMode=false}

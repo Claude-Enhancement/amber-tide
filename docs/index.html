@@ -7,12 +7,53 @@
   <title>Amber Tide · Baltic Merchant</title>
   <meta name="description" content="Trade among eight Baltic ports, build your fleet and rise through the merchants’ guild in this illustrated medieval strategy game.">
   <link rel="icon" type="image/svg+xml" href="art/crest.svg">
-  <link rel="preload" href="art/home.webp" as="image">
+  <link rel="preload" href="art/arrival.webp" as="image">
   <link rel="preload" href="art/sprites.webp" as="image">
-  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="game.css?v=4">
 </head>
 <body>
-  <main id="world" aria-label="Amber Tide">
+  <section id="start" aria-labelledby="brandName">
+    <div class="titleArt" aria-hidden="true"></div>
+    <div class="coverContent">
+      <div class="coverBrand">
+        <div class="pennant"><i></i><img src="art/crest.svg" alt=""><i></i></div>
+        <h1 id="brandName">Amber Tide</h1>
+        <div class="placeLine"><i></i><span id="startPlace">Lübeck · 1 May 1372</span><i></i></div>
+      </div>
+      <form id="charter" autocomplete="off" hidden>
+        <div class="nameEntry">
+          <label id="captainLabel" for="captainName">Captain’s name</label>
+          <div class="writeLine">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2c0-4 3-6 8-6s8 2 8 6v2Z M8 14l4 4 4-4"/></svg>
+            <input id="captainName" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="nameError">
+            <button type="button" data-suggest="0"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#die"/></svg></button>
+          </div>
+        </div>
+        <div class="nameEntry">
+          <label id="shipLabel" for="shipName">Ship name</label>
+          <div class="writeLine">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13M12 3l8 11h-8M9 5l-6 9h6ZM2 17h20l-4 4H6Z"/></svg>
+            <input id="shipName" maxlength="24" autocomplete="off" spellcheck="false" aria-describedby="nameError">
+            <button type="button" data-suggest="1"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#die"/></svg></button>
+          </div>
+        </div>
+        <div class="coverLang" role="group" aria-labelledby="startLanguage">
+          <span id="startLanguage">Language</span>
+          <div><button type="button" data-locale="en" lang="en">English</button><button type="button" data-locale="pl" lang="pl">Polski</button></div>
+        </div>
+        <div id="nameError" role="alert"></div>
+        <p id="replaceNote" hidden></p>
+        <button id="embark" class="sailButton" type="submit"><span id="embarkText"></span><svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 10H25M17 3l8 7-8 7"/></svg></button>
+        <div class="titleExtras">
+          <button type="button" id="another" hidden></button>
+          <button type="button" id="fromManual" hidden></button>
+        </div>
+        <p class="storageNote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6q0 7-8 11-8-4-8-11V5Z M8.5 11.5l2.5 2.5 5-6"/></svg><span id="storageHint"></span></p>
+      </form>
+    </div>
+    <svg class="defs" width="0" height="0" aria-hidden="true"><g id="die" transform="rotate(13 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1" stroke-width="2.6"/></g></svg>
+  </section>
+  <main id="world" aria-label="Amber Tide" tabindex="-1" hidden>
     <header id="hud"></header>
     <section id="view" aria-label="Harbor">
       <div id="landscape"></div>
@@ -30,8 +71,10 @@
   <script src="archive.js"></script>
   <script src="chronicle.js"></script>
   <script src="art.js"></script>
-  <script src="polish.js"></script>
-  <script src="locale.js"></script>
-  <script src="game.js"></script>
+  <script src="polish.js?v=4"></script>
+  <script src="saves.js?v=4"></script>
+  <script src="locale.js?v=4"></script>
+  <script src="game.js?v=4"></script>
+  <script src="start.js?v=4"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@ const base = new URL('https://example.github.io/amber-tide/');
 const read = file => fs.readFileSync(path.join(docs, file), 'utf8');
 const links = new Set();
 const check = ref => {
+  if (ref.startsWith("#")) { assert(html.includes('id="' + ref.slice(1) + '"')); return; }
   const url = new URL(ref, base);
   assert(url.href.startsWith(base.href), 'Project-relative URL required for ' + ref);
   const local = decodeURIComponent(url.pathname.slice(base.pathname.length));
@@ -18,7 +19,7 @@ const check = ref => {
 };
 const html = read('index.html');
 const css = read('game.css');
-const scripts = Array.from(html.matchAll(/<script src="([^"]+)"/g), m => m[1]);
+const scripts = Array.from(html.matchAll(/<script src="([^"]+)"/g), m => m[1].split('?')[0]);
 for (const [, ref] of html.matchAll(/(?:src|href)="([^"]+)"/g)) check(ref);
 for (const [, ref] of css.matchAll(/url\(["']?([^)"']+)/g)) check(ref);
 for (const script of scripts) {

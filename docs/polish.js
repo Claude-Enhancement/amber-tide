@@ -1,6 +1,12 @@
 'use strict';
 // Canonical English text is retained in saved journals and translated at display time.
 const polish = {
+  "Captain": "Kapitan",
+  "Captain & ship": "Kapitan i statek",
+  "This browser keeps one autosave and one manual save in cookies. Clearing site data removes them.": "Ta przeglądarka przechowuje jeden zapis automatyczny i jeden ręczny w plikach cookie. Wyczyszczenie danych witryny usunie oba zapisy.",
+  "Saved in browser storage instead of cookies.": "Zapisano w pamięci przeglądarki zamiast w plikach cookie.",
+  "Manual save stored in a cookie.": "Zapis ręczny zachowano w pliku cookie.",
+  "Progress lasts only in this tab.": "Postępy tylko do zamknięcia karty.",
   "The widow’s tally": "Karbowana laska wdowy",
   "Read Grete’s letter": "Przeczytaj list Grete",
   "Grete Bruns lays half a hazel stick beside your cup. Six notches cross the grain.": "Grete Bruns kładzie obok twojego kubka połówkę leszczynowego pręta. W poprzek słojów biegnie sześć nacięć.",

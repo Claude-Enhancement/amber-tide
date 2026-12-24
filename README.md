@@ -6,9 +6,9 @@
 
 It’s May 1372. You have a cog, 2,500 Lübeck shillings and a sealed letter. Trade among eight Baltic ports, hire captains, and decide whether to risk your reputation on a widow’s claim against a powerful merchant.
 
-**English / Polski** — Use **PL** or **EN** in the top bar or any open panel. Your browser remembers the setting. The switch preserves trades, voyages, story choices and saves.
+**English / Polski** — Choose the captain’s name, ship name and language on the opening screen. The dice suggest names. **Continue game** keeps your progress and applies any name changes. You can rename the captain and the selected ship later under **Game menu → Captain & ship**. Switch languages with **PL** or **EN** in the top bar or any open panel.
 
-**Po polsku** — Przełącz język przyciskiem **PL** lub **EN** na górnym pasku gry albo w dowolnym oknie. Przeglądarka zapamięta twój wybór. Żeby rozpocząć *Księgę soli*, otwórz list w Lubece lub naciśnij **J**. Zajrzyj do zakładki **Historia → Sztuka**, aby obejrzeć dzieła, które posłużyły za wzór ilustracji portowych.
+**Po polsku** — Na ekranie startowym wybierz imię kapitana, nazwę statku i język. Przyciski z kostką losują propozycje. Wybierz **Kontynuuj grę**, aby zachować postępy. Nazwy zmienisz także w **Menu gry → Kapitan i statek**. Język możesz przełączyć przyciskiem **PL** lub **EN**. Żeby rozpocząć *Księgę soli*, otwórz list w Lubece lub naciśnij **J**. Zajrzyj do zakładki **Historia → Sztuka**, aby obejrzeć dzieła, które posłużyły za wzór ilustracji portowych.
 
 ## First voyage
 
@@ -30,11 +30,19 @@ The four chapters lead to four endings. You can keep trading after the case is c
 | Space | Pause or resume time |
 | Esc | Close a window or open the game menu |
 
-The game autosaves in the current browser and offers one manual save. Saves stay on the host where you play. A different domain, browser or device starts with its own progress.
+## Saves and privacy
+
+The game stores one autosave, one manual save and your language in first-party cookies. Each cookie has a one-year lifetime from its last write. **New game** replaces the autosave once you confirm and leaves the manual save intact. Open the game on the same site, browser and device to resume. Clearing site data removes your saves. There is no account or cloud sync.
+
+Use fictional names. Saves are compressed and include the names you enter. Browsers send cookies to the host with requests under the game path. On HTTPS the cookies use the Secure flag.
+
+Existing browser saves migrate automatically. A temporary copy in local storage protects progress if you reload during compression. The game removes that copy after checking the cookie. When cookies are blocked or a save exceeds the size limit, the game keeps the local copy. With both unavailable you can still play until you close the tab.
+
+**Zapisy gry** — Gra przechowuje zapis automatyczny, zapis ręczny i język w plikach cookie przez rok od ostatniego zapisu. Używaj fikcyjnych nazw, bo przeglądarka przesyła pliki cookie do serwera gry. Aby wrócić do gry, otwórz tę samą stronę w tej samej przeglądarce na tym samym urządzeniu. Wyczyszczenie danych witryny usuwa zapisy. Nowa gra zachowuje zapis ręczny.
 
 ## History and art
 
-The gallery contains six historical works. Select **History → Art** to compare their details with the imagined waterfronts. The pictures postdate the game’s setting. The port illustrations and story scenes are AI-assisted interpretations. The characters and court case are fictional.
+The gallery contains six historical works. Select **History → Art** to compare their details with the imagined waterfronts. The pictures postdate the game’s setting. The opening illustration, port views and story scenes are AI-assisted interpretations. The characters and court case are fictional.
 
 The archive draws on surviving Hanseatic poundage accounts from 1368–71. Prices, distances, ranks and trade bonuses are game rules. [See the artwork and historical sources](SOURCES.md).
 
@@ -56,9 +64,10 @@ With Node.js 20 or newer, run these commands from the project root.
 node test/economy.cjs
 node test/site.cjs
 node test/language.cjs
+node test/saves.cjs
 ```
 
-The tests check cargo accounting, contracts, ship routing, legacy saves, promotions, 16 story paths, nine sea encounters, twelve market changes, Polish translation coverage, and static assets at a GitHub Pages project path.
+The tests check cargo accounting, contracts, ship routing, save migration, cookie sizes, refresh recovery, storage failures, promotions, 16 story paths, nine sea encounters, twelve market changes, Polish translation coverage, and static assets at a GitHub Pages project path.
 
 ## Publishing updates
 
@@ -72,6 +81,7 @@ git diff --exit-code origin/main -- docs &&
 node test/economy.cjs &&
 node test/site.cjs &&
 node test/language.cjs &&
+node test/saves.cjs &&
 release=$(git commit-tree origin/main:docs -p origin/gh-pages -m "Publish Amber Tide from $(git rev-parse --short origin/main)") &&
 git push origin "$release:refs/heads/gh-pages"
 ```
@@ -80,7 +90,8 @@ Check the [Pages deployment runs](https://github.com/Claude-Enhancement/amber-ti
 
 ## Project layout
 
-- `docs/engine.js` handles prices, ships, trade routes, seasonal changes, random events and saves.
+- `docs/engine.js` handles prices, ships, trade routes, seasonal changes and random events.
+- `docs/start.js` handles the opening screen and `docs/saves.js` manages save slots and language storage.
 - `docs/story.js` defines the case, dialogue and consequences.
 - `docs/archive.js` holds the historical notes, artwork captions and references.
 - `docs/chronicle.js` renders the journal, gallery and history screens.
